@@ -1,0 +1,21 @@
+[
+  {"name": "CMS", "domain": "cms.gov", "wikipedia": "Centers for Medicare & Medicaid Services"},
+  {"name": "AHRQ", "domain": "ahrq.gov", "wikipedia": "Agency for Healthcare Research and Quality"},
+  {"name": "The Joint Commission", "domain": "jointcommission.org"},
+  {"name": "AAAHC", "domain": "aaahc.org"},
+  {"name": "ASCA", "domain": "ascassociation.org"},
+  {"name": "AORN", "domain": "aorn.org"},
+  {"name": "Leapfrog Group", "domain": "leapfroggroup.org"},
+  {"name": "SCA Health", "domain": "scahealth.com", "wikipedia": "Surgical Care Affiliates"},
+  {"name": "USPI", "domain": "uspi.com"},
+  {"name": "Surgery Partners", "domain": "surgerypartners.com"},
+  {"name": "AmSurg", "domain": "amsurg.com", "source": "duckduckgo"},
+  {"name": "HST Pathways", "domain": "hstpathways.com", "source": "duckduckgo"},
+  {"name": "Surgical Information Systems", "domain": "sisfirst.com"},
+  {"name": "Epic", "domain": "epic.com", "wikipedia": "Epic Systems"},
+  {"name": "Oracle Health", "domain": "oracle.com", "wikipedia": "Oracle Health"},
+  {"name": "R1 RCM", "domain": "r1rcm.com"},
+  {"name": "Waystar", "domain": "waystar.com"},
+  {"name": "Medline", "domain": "medline.com", "wikipedia": "Medline Industries"},
+  {"name": "Cardinal Health", "domain": "cardinalhealth.com"}
+]
