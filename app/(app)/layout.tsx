@@ -1,19 +1,19 @@
-import { createClient } from "@/lib/supabase/server";
 import { markets } from "@/lib/markets-data";
 import { signOut } from "./actions";
 import ShellEvents from "./shell-events";
+import CompaniesCount from "./companies-count";
 
 // The real app shell (crm-ui/index.html's <div class="app"> ported 1:1):
 // aside.sidebar + main.main, plus the reading-pane markup (hidden by
 // default). ShellEvents (client component) wires up the click-delegation
-// and pane behavior — this file stays a Server Component so the nav counts
-// can be plain awaited queries.
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { count: companiesCount } = await supabase
-    .from("companies")
-    .select("*", { count: "exact", head: true });
-
+// and pane behavior. Deliberately not async and touches no cookies/DB:
+// without cacheComponents, any dynamic API used in a layout forces every
+// route nested under it to render dynamically (Suspense there only helps
+// streaming within one already-dynamic request, it doesn't make sibling
+// routes prefetchable) — that would take /markets down with it even though
+// it has no data of its own. See companies-count.tsx for where the one
+// per-user bit (the sidebar badge) moved instead.
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
     <div className="app">
@@ -39,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <rect x="2.5" y="1.5" width="8" height="13" rx="1" />
             <path d="M10.5 5.5h3v9h-3M5 4.5h1M7.5 4.5h1M5 7h1M7.5 7h1M5 9.5h1M7.5 9.5h1M5.5 14v-2h2v2" />
           </svg>
-          Companies <span className="count">{companiesCount ?? ""}</span>
+          Companies <span className="count"><CompaniesCount /></span>
         </button>
         <button className="nav-item" data-href="/markets">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">

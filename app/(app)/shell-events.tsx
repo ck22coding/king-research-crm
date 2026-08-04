@@ -66,6 +66,18 @@ export default function ShellEvents() {
       }
       const row = target.closest<HTMLElement>("[data-href]");
       if (row) {
+        // Optimistic active-state: usePathname() (and the effect above)
+        // only updates once the navigation commits, so without this the
+        // clicked tab sits unhighlighted for the whole server round trip —
+        // reads as "nothing happened". Toggle it here; the pathname effect
+        // is still the source of truth and re-syncs on commit, back/forward,
+        // or programmatic navigation. Table rows share [data-href] but
+        // aren't .nav-item, so they're untouched.
+        if (row.classList.contains("nav-item")) {
+          document.querySelectorAll<HTMLElement>(".nav-item[data-href]").forEach((el) => {
+            el.classList.toggle("active", el === row);
+          });
+        }
         router.push(row.dataset.href!);
       }
     }
