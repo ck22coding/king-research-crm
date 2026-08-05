@@ -17,9 +17,13 @@ export default async function CompaniesPage() {
   // PostgREST's max_rows (which would silently cap us anyway); newest-first
   // ordering means truncation only ever drops OLD rows, which the
   // latest-per-company reduction never needed.
+  // enrichment_jobs now also carries market-parented rows (company_id null)
+  // since the market pipeline migration — this list is company-only, so
+  // exclude those explicitly rather than let them corrupt the bucketing below.
   const jobsPromise = supabase
     .from("enrichment_jobs")
     .select("company_id, status, error, kind")
+    .not("company_id", "is", null)
     .order("created_at", { ascending: false })
     .limit(1000);
   // getClaims() (not getUser()) verifies the JWT locally against the
@@ -69,6 +73,7 @@ export default async function CompaniesPage() {
   // would silently clear the warning (same reason as the record page).
   const latestEnrichByCompany: Record<string, JobRow> = {};
   for (const j of jobs ?? []) {
+    if (!j.company_id) continue; // belt-and-suspenders; the query above already excludes these
     latestJobByCompany[j.company_id] ??= j;
     if (j.kind === "enrich") latestEnrichByCompany[j.company_id] ??= j;
   }
