@@ -67,13 +67,14 @@ export type Database = {
       enrichment_jobs: {
         Row: {
           claimed_by: string | null
-          company_id: string
+          company_id: string | null
           created_at: string
           error: string | null
           finished_at: string | null
           heartbeat_at: string | null
           id: string
           kind: EnrichmentJobKind
+          market_id: string | null
           queue_name: string
           requested_by: string | null
           started_at: string | null
@@ -81,13 +82,14 @@ export type Database = {
         }
         Insert: {
           claimed_by?: string | null
-          company_id: string
+          company_id?: string | null
           created_at?: string
           error?: string | null
           finished_at?: string | null
           heartbeat_at?: string | null
           id?: string
           kind?: EnrichmentJobKind
+          market_id?: string | null
           queue_name?: string
           requested_by?: string | null
           started_at?: string | null
@@ -95,13 +97,14 @@ export type Database = {
         }
         Update: {
           claimed_by?: string | null
-          company_id?: string
+          company_id?: string | null
           created_at?: string
           error?: string | null
           finished_at?: string | null
           heartbeat_at?: string | null
           id?: string
           kind?: EnrichmentJobKind
+          market_id?: string | null
           queue_name?: string
           requested_by?: string | null
           started_at?: string | null
@@ -116,6 +119,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "enrichment_jobs_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "enrichment_jobs_requested_by_fkey"
             columns: ["requested_by"]
             isOneToOne: false
@@ -126,12 +136,13 @@ export type Database = {
       }
       facts: {
         Row: {
-          company_id: string
+          company_id: string | null
           created_at: string
           fact_date: string | null
           group_key: string | null
           id: string
           importance: number | null
+          market_id: string | null
           reviewed_at: string | null
           section: FactSection
           stats: Json | null
@@ -139,12 +150,13 @@ export type Database = {
           text: string
         }
         Insert: {
-          company_id: string
+          company_id?: string | null
           created_at?: string
           fact_date?: string | null
           group_key?: string | null
           id?: string
           importance?: number | null
+          market_id?: string | null
           reviewed_at?: string | null
           section: FactSection
           stats?: Json | null
@@ -152,12 +164,13 @@ export type Database = {
           text: string
         }
         Update: {
-          company_id?: string
+          company_id?: string | null
           created_at?: string
           fact_date?: string | null
           group_key?: string | null
           id?: string
           importance?: number | null
+          market_id?: string | null
           reviewed_at?: string | null
           section?: FactSection
           stats?: Json | null
@@ -170,6 +183,81 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facts_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      markets: {
+        Row: {
+          categories: string[] | null
+          coverage_note: string | null
+          coverage_outlook: string | null
+          created_by: string | null
+          customer_org_type: string | null
+          deck_path: string | null
+          deck_spec: Json | null
+          excludes: string | null
+          geography: string
+          id: string
+          includes: string | null
+          name: string
+          parent_market: string | null
+          partial_sections: string[] | null
+          scope_question: string | null
+          status: MarketStatus
+          updated_at: string
+        }
+        Insert: {
+          categories?: string[] | null
+          coverage_note?: string | null
+          coverage_outlook?: string | null
+          created_by?: string | null
+          customer_org_type?: string | null
+          deck_path?: string | null
+          deck_spec?: Json | null
+          excludes?: string | null
+          geography?: string
+          id?: string
+          includes?: string | null
+          name: string
+          parent_market?: string | null
+          partial_sections?: string[] | null
+          scope_question?: string | null
+          status?: MarketStatus
+          updated_at?: string
+        }
+        Update: {
+          categories?: string[] | null
+          coverage_note?: string | null
+          coverage_outlook?: string | null
+          created_by?: string | null
+          customer_org_type?: string | null
+          deck_path?: string | null
+          deck_spec?: Json | null
+          excludes?: string | null
+          geography?: string
+          id?: string
+          includes?: string | null
+          name?: string
+          parent_market?: string | null
+          partial_sections?: string[] | null
+          scope_question?: string | null
+          status?: MarketStatus
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "markets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -431,6 +519,12 @@ export const Constants = {
 } as const
 export type CompanyStatus = "queued" | "in_progress" | "ready";
 
+export type MarketStatus = "queued" | "in_progress" | "ready";
+
+// One flat union for both parents: the DB itself only disambiguates a slug
+// via the company_id/market_id parent column (facts_section_valid), not via
+// a distinct type, so splitting this into two TS unions would be a
+// distinction Postgres doesn't make either.
 export type FactSection =
   | "leadership"
   | "acquisitions_partnerships"
@@ -439,7 +533,15 @@ export type FactSection =
   | "growth_signals"
   | "risk_flags"
   | "segmentation"
-  | "market_sizing";
+  | "market_sizing"
+  | "definition"
+  | "market_size"
+  | "vendors"
+  | "deals"
+  | "challenges"
+  | "personas"
+  | "processes"
+  | "regulatory";
 
 export type FactStatus = "included" | "removed";
 
