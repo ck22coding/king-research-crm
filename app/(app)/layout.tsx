@@ -2,6 +2,7 @@ import { markets } from "@/lib/markets-data";
 import { signOut } from "./actions";
 import ShellEvents from "./shell-events";
 import CompaniesCount from "./companies-count";
+import FeedbackPanel from "./feedback-panel";
 
 // The real app shell (crm-ui/index.html's <div class="app"> ported 1:1):
 // aside.sidebar + main.main, plus the reading-pane markup (hidden by
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <path d="M4 6l4 4 4-4" />
           </svg>
         </div>
+        <FeedbackPanel />
         <label className="search">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="7" cy="7" r="4.5" />

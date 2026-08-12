@@ -59,6 +59,58 @@
   .sidebar-foot{margin-top:auto; padding:8px; color:var(--ink-3); font-size:11px; line-height:1.4}
   .sidebar-foot b{color:var(--ink-2)}
 
+  /* ---------- feedback queue (2026-08-12) ----------
+     Deliberately NOT .nav-item: that class is the Records nav, and
+     shell.spec.ts asserts there are exactly two of them. */
+  .fb-btn{
+    display:flex; align-items:center; gap:8px; width:100%; text-align:left; margin-top:10px;
+    padding:6px 8px; border-radius:var(--radius-sm); color:var(--ink-2); font-weight:500;
+  }
+  .fb-btn:hover{background:var(--hover)}
+  .fb-btn svg{color:var(--ink-3)}
+  .fb-btn .count{
+    margin-left:auto; font-size:11px; font-weight:600; color:#fff; background:var(--accent);
+    border-radius:999px; padding:0 6px; min-width:17px; text-align:center;
+  }
+  /* Popover default is inset:0 + margin:auto (dead-centre). A capture pad
+     belongs out of the way, anchored to the corner its button sits in. */
+  .fb-panel{
+    inset:auto; left:14px; bottom:14px; width:330px; max-height:min(560px,72vh);
+    display:flex; flex-direction:column; padding:0; overflow:hidden;
+    border:1px solid var(--border-2); border-radius:var(--radius); background:var(--bg);
+    color:var(--ink); box-shadow:0 10px 34px rgb(0 0 0 / .16);
+  }
+  .fb-panel:not(:popover-open){display:none}
+  .fb-panel::backdrop{background:transparent}
+  .fb-head{
+    flex:none; display:flex; align-items:center; gap:8px; padding:9px 10px 9px 12px;
+    border-bottom:1px solid var(--border); background:var(--plane);
+  }
+  .fb-head b{font-size:13px}
+  .fb-head .pill{margin-left:auto}
+  .fb-head .ic{color:var(--ink-3); padding:3px; border-radius:6px; display:grid; place-items:center}
+  .fb-head .ic:hover{background:var(--hover); color:var(--ink)}
+  .fb-log{flex:1; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px}
+  .fb-msg{
+    align-self:flex-end; max-width:88%; padding:7px 10px;
+    background:var(--accent-weak); border:1px solid var(--accent-track); border-radius:10px 10px 2px 10px;
+  }
+  .fb-msg .txt{white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink)}
+  .fb-msg .meta{font-size:10.5px; color:var(--ink-3); margin-top:3px}
+  .fb-msg.done{background:var(--good-bg); border-color:var(--good)}
+  .fb-msg.done .txt{color:var(--ink-2); text-decoration:line-through; text-decoration-color:var(--ink-3)}
+  .fb-msg.done .tick{color:var(--good-text); font-weight:600}
+  .fb-error{
+    flex:none; margin:0 12px 8px; padding:7px 10px; border-radius:8px; font-size:12px;
+    background:var(--bad-bg); color:var(--bad-text);
+  }
+  .fb-composer{flex:none; display:flex; gap:8px; align-items:flex-end; padding:10px 12px; border-top:1px solid var(--border)}
+  .fb-composer textarea{
+    flex:1; min-width:0; resize:none; font:inherit; color:var(--ink);
+    border:1px solid var(--border-2); border-radius:8px; padding:6px 8px; background:var(--bg);
+  }
+  .fb-composer textarea:focus{outline:none; border-color:var(--accent)}
+
   /* ---------- main ---------- */
   .main{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden}
   .toolbar{
