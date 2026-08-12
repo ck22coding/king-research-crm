@@ -144,6 +144,9 @@
      it IS usable, unlike failed. Reuses the warn palette in_progress uses;
      the distinct "Partial" label is what carries the meaning, per the rule above. */
   .status.partial{background:var(--warn-bg); color:var(--warn-text)} .status.partial .dot{background:var(--warn)}
+  /* Cancelled = the user stopped it on purpose. Neutral like queued, never red:
+     nothing went wrong, and there is nothing to act on. */
+  .status.cancelled{background:var(--queued-bg); color:var(--ink-2)} .status.cancelled .dot{background:var(--ink-3)}
 
   /* ---------- record page ---------- */
   .crumbs{display:flex; align-items:center; gap:6px; color:var(--ink-3); font-size:12px}
@@ -193,6 +196,15 @@
   .fact-actions .btn.approve{border-color:var(--good); color:var(--good-text)}
   .fact-actions .btn.approve:hover{background:var(--good-bg)}
   .fact-actions .btn.reject:hover{background:var(--hover)}
+  /* Re-file a fact into another section. Sits with the other curation actions
+     and matches their scale; the native select keeps this keyboard- and
+     touch-usable with no client JS. */
+  .fact-move{display:inline-flex; align-items:center; gap:6px; margin-left:auto}
+  .fact-move select{
+    font:inherit; font-size:12px; padding:3px 8px; border-radius:6px;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink-2); max-width:180px;
+  }
+  .fact-move select:hover{background:var(--hover)}
 
   /* ---------- History view: removed facts (new — no prototype markup) ---------- */
   .item.removed{opacity:.6}

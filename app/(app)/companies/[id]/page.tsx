@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, CompanyStatusPill, STATUS_LABEL, deriveBriefStatus, parsePartial, fmtDate, Attr, SrcChip, EmptyState } from "@/lib/format";
-import { setFactStatus, approveFact, denyFact, enrichCompany, generateReport } from "./actions";
+import { setFactStatus, approveFact, denyFact, enrichCompany, generateReport, cancelEnrichment, moveFactSectionForm } from "./actions";
 import RealtimeRefresh from "@/lib/realtime";
 import type { FactSection, FactStatus } from "@/lib/supabase/database.types";
 import { REPORT_SECTIONS, lastFactEvent, narrativeIsFresh, type ReportSectionSlug } from "@/lib/pdf/report";
@@ -30,9 +30,8 @@ const WHAT_IF_EMPTY: Record<ReportSectionSlug, string> = {
   company_summary: "", // rendered as the TL;DR card, never a section card
   leadership: "senior management changes",
   acquisitions_partnerships: "acquisitions & partnerships",
-  news: "recent company news",
   financials: "financial performance, funding & M&A",
-  growth_signals: "hiring, contracts & customer wins",
+  growth_signals: "launches, expansion, contracts & hiring",
   risk_flags: "risk flags",
 };
 const SECTIONS = REPORT_SECTIONS.filter((s) => s.slug !== "company_summary").map((s) => ({
@@ -47,6 +46,11 @@ const SECTIONS = REPORT_SECTIONS.filter((s) => s.slug !== "company_summary").map
 const LEGACY_SECTIONS: { slug: FactSection; title: string }[] = [
   { slug: "segmentation", title: "Segmentation (legacy)" },
   { slug: "market_sizing", title: "Market sizing (legacy)" },
+  // Retired 2026-08-12: a catch-all that held 82% of all facts and competed
+  // with the real sections for the same events. Its coverage moved to
+  // growth_signals (launches/expansion/regulatory wins) and risk_flags
+  // (recalls/warning letters). ~500 existing rows keep their History card.
+  { slug: "news", title: "News & announcements (legacy)" },
 ];
 
 type SourceRow = { publisher: string; title: string | null; url: string; year: number | null };
@@ -180,6 +184,22 @@ export default async function CompanyPage({
             Enrich
           </button>
         </form>
+        {/* Only while something is actually in flight: an Enrich misclick is
+            otherwise unrecoverable, and a run costs real research spend. The
+            action restores the company status itself and the runner drops the
+            job within a heartbeat (~30s) — see cancelEnrichment. */}
+        {jobActive ? (
+          <form>
+            <button
+              type="submit"
+              className="btn"
+              data-testid="cancel-enrichment"
+              formAction={cancelEnrichment.bind(null, company.id)}
+            >
+              Cancel
+            </button>
+          </form>
+        ) : null}
         {!hasBeenEnriched ? (
           <button type="button" className="btn" disabled aria-disabled="true" title="Enrich this company first">
             Download PDF
@@ -463,9 +483,40 @@ function ItemRow({ item }: { item: FactRow }) {
         // (marked) in History.
         <div className="fact-actions">
           <FactStatusButton factId={item.id} to="removed" from="included" label="Remove from report" />
+          <SectionMover factId={item.id} from={item.section} />
         </div>
       )}
     </div>
+  );
+}
+
+// Re-file one fact into another section, for when the runner's categorizer
+// gets it wrong (the case that motivated retiring `news`: partnership stories
+// filed as generic announcements).
+//
+// ponytail: a native <select> + submit, not drag-and-drop. It's a handful of
+// lines instead of a drag library, needs no client-side JS at all, and works
+// with a keyboard, a touchscreen and a screen reader — none of which a drag
+// target gives you for free. Swap in dragging later if reordering by hand ever
+// becomes the common path rather than the exception.
+//
+// Legacy-slug facts (a `news` row in History) render this too, which is how
+// they get rescued into a live section one at a time — the options list is the
+// live report sections only, so nothing can be moved back INTO a legacy slug.
+function SectionMover({ factId, from }: { factId: string; from: FactSection }) {
+  return (
+    <form className="fact-move">
+      <select name="section" defaultValue={from} aria-label="Move to section" data-testid="section-select">
+        {SECTIONS.map((s) => (
+          <option key={s.slug} value={s.slug}>
+            {s.title}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className="btn" formAction={moveFactSectionForm.bind(null, factId, from)}>
+        Move
+      </button>
+    </form>
   );
 }
 

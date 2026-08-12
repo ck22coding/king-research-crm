@@ -80,7 +80,7 @@ test.describe("PDF 2-page hard cap", () => {
     const sectionsData = Object.fromEntries(
       REPORT_SECTIONS.map((s): [ReportSectionSlug, ReportFact[]] => [s.slug, []]),
     ) as Record<ReportSectionSlug, ReportFact[]>;
-    sectionsData.news = [
+    sectionsData.growth_signals = [
       { text: oversizedText, fact_date: "2026-01-27", sources: [] },
       { text: "Older fact that fits fine", fact_date: "2026-01-01", sources: [] },
     ];
@@ -100,7 +100,7 @@ test.describe("PDF 2-page hard cap", () => {
     writeFileSync(path, bytes);
     try {
       const text = execFileSync("pdftotext", [path, "-"], { encoding: "utf8" });
-      expect(text).toContain("News & Announcements");
+      expect(text).toContain("Growth Signals");
       expect(text).toContain("Older fact that fits fine");
     } finally {
       unlinkSync(path);

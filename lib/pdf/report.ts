@@ -13,7 +13,6 @@ export type ReportSectionSlug =
   | "company_summary"
   | "leadership"
   | "acquisitions_partnerships"
-  | "news"
   | "financials"
   | "growth_signals"
   | "risk_flags";
@@ -29,9 +28,12 @@ export const REPORT_SECTIONS: { slug: ReportSectionSlug; title: string; maxItems
   { slug: "company_summary", title: "Company Summary", maxItems: 1, windowMonths: null },
   { slug: "leadership", title: "Leadership & People", maxItems: 4, windowMonths: 6 },
   { slug: "acquisitions_partnerships", title: "Acquisitions & Partnerships", maxItems: 4, windowMonths: 12 },
-  { slug: "news", title: "News & Announcements", maxItems: 5, windowMonths: 6 },
   { slug: "financials", title: "Financials", maxItems: 4, windowMonths: 12 },
-  { slug: "growth_signals", title: "Growth Signals", maxItems: 3, windowMonths: 3 },
+  // Took the retired `news` section's slots (5) and window (6 months) along
+  // with its coverage — launches, expansion, regulatory wins, conference
+  // presence. 3 months was sized for perishable hiring data alone; a product
+  // launch or FDA clearance stays relevant well past it.
+  { slug: "growth_signals", title: "Growth Signals", maxItems: 5, windowMonths: 6 },
   { slug: "risk_flags", title: "Risk Flags", maxItems: 3, windowMonths: 6 },
 ];
 
