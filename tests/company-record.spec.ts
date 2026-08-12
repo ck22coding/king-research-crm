@@ -10,14 +10,13 @@ const R1_RCM_ID = "c0000000-0000-4000-8000-000000000002";
 const SECTION_TITLES = [
   "Leadership & People",
   "Acquisitions & Partnerships",
-  "News & Announcements",
   "Financials",
   "Growth Signals",
   "Risk Flags",
 ];
 
 test.describe("company record page", () => {
-  test("shows TL;DR and all 6 sections in order", async ({ page }) => {
+  test("shows TL;DR and all 5 sections in order", async ({ page }) => {
     // Source view — PDF report is now the default view (tests/pdf-report.spec.ts).
     await page.goto(`/companies/${WAYSTAR_ID}?view=source`);
 
@@ -26,7 +25,7 @@ test.describe("company record page", () => {
     await expect(tldr).toBeVisible();
     expect((await tldr.textContent())?.trim().length).toBeGreaterThan(0);
 
-    // The 6 section cards follow, in the fixed order.
+    // The 5 section cards follow, in the fixed order.
     const headings = await page.locator(".content .card h3").allTextContents();
     const sectionHeadings = headings.slice(1); // drop the TL;DR heading
     expect(sectionHeadings).toHaveLength(SECTION_TITLES.length);
@@ -35,13 +34,13 @@ test.describe("company record page", () => {
     });
   });
 
-  test("clicking a source chip in News opens the reading pane on that source's url", async ({
+  test("clicking a source chip in Growth Signals opens the reading pane on that source's url", async ({
     page,
   }) => {
     await page.goto(`/companies/${WAYSTAR_ID}?view=source`);
 
-    const newsCard = page.locator(".card", { has: page.locator("h3", { hasText: "News & Announcements" }) });
-    const chip = newsCard.locator(".src").first();
+    const growthCard = page.locator(".card", { has: page.locator("h3", { hasText: "Growth Signals" }) });
+    const chip = growthCard.locator(".src").first();
     const url = await chip.getAttribute("data-url");
     expect(url).toBeTruthy();
 

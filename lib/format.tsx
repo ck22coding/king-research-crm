@@ -6,7 +6,7 @@ import type { CompanyStatus } from "./supabase/database.types";
 // "failed" and "partial" are pill-only states derived from the latest
 // enrichment job, not companies.status values — the runner restores the
 // company's own status on failure, and the job row carries the detail.
-type PillStatus = CompanyStatus | "failed" | "partial";
+type PillStatus = CompanyStatus | "failed" | "partial" | "cancelled";
 
 export const STATUS_LABEL: Record<PillStatus, string> = {
   ready: "Ready",
@@ -14,7 +14,23 @@ export const STATUS_LABEL: Record<PillStatus, string> = {
   queued: "Queued",
   failed: "Failed",
   partial: "Partial",
+  cancelled: "Cancelled",
 };
+
+// Cancelled runs, same error-prefix contract as `partial:` below and for the
+// same reason — enrichment_jobs.status has no 'cancelled' value (its check
+// constraint is queued/running/done/failed), so a cancel lands as 'failed'
+// carrying a sentinel note. Without this a deliberate cancel renders as a loud
+// red "Failed", which reads as "something broke" for something the user chose.
+//
+// The `cancelled:` prefix (with the colon) is the contract; `error` is
+// free-text that also carries genuine failure messages, so nothing looser
+// counts — "job cancelled by the scheduler" must still read as a failure.
+export const CANCELLED_PREFIX = "cancelled:";
+
+export function isCancelled(job?: { status: string; error: string | null } | null): boolean {
+  return job?.status === "failed" && (job.error ?? "").trimStart().startsWith(CANCELLED_PREFIX);
+}
 
 // Partial reports (topic-graph enrichment, runner spec §10): when one topic
 // node dies, the runner finishes the job 'done' with the surviving sections'
@@ -73,6 +89,9 @@ export function deriveBriefStatus(
   job?: { status: string; error: string | null } | null,
   enrichJob?: { status: string; error: string | null } | null
 ): PillStatus {
+  // Before the plain `failed` test: a cancel IS a failed row, distinguished
+  // only by its note (see isCancelled).
+  if (isCancelled(job)) return "cancelled";
   if (job?.status === "failed") return "failed";
   const active = job?.status === "queued" || job?.status === "running";
   if (active) return "in_progress";
