@@ -133,7 +133,7 @@ export default function FeedbackPanel() {
           <textarea
             ref={boxRef}
             rows={2}
-            placeholder="Bug or feature request…  (Enter to add, Shift+Enter for a new line)"
+            placeholder="Bug or feature request…"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={(e) => {
